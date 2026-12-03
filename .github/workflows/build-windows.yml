@@ -40,12 +40,22 @@ jobs:
         run: |
           dotnet publish SmartTvConnect.Sender/SmartTvConnect.Sender.csproj --configuration Release --runtime win-x64 --self-contained true --no-restore -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableWindowsTargeting=true --output SmartTvConnect.Sender/bin/Release/publish 2>&1 | Tee-Object -FilePath ../windows-publish.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package Windows distribution
+        shell: pwsh
+        run: Compress-Archive -Path SmartTvConnect.Sender/bin/Release/publish/* -DestinationPath SmartTvConnect.Sender/bin/Release/SmartTvConnect.Sender-win-x64.zip -Force
       - name: Upload EXE
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: smart-tv-connect-windows-exe-${{ github.sha }}
           path: windows-sender/SmartTvConnect.Sender/bin/Release/publish/SmartTvConnect.Sender.exe
+          if-no-files-found: error
+      - name: Upload Windows distribution ZIP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-tv-connect-windows-distribution-${{ github.sha }}
+          path: windows-sender/SmartTvConnect.Sender/bin/Release/SmartTvConnect.Sender-win-x64.zip
           if-no-files-found: error
       - name: Upload Windows build logs
         if: always()

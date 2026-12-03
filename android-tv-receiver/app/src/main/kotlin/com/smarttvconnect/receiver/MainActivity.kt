@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.graphics.Color
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowManager
 import android.webkit.WebView
 import android.widget.Button
 import android.widget.ImageView
@@ -23,14 +24,25 @@ class MainActivity : Activity() {
     private var nsdManager: NsdManager? = null
     private var registration: NsdManager.RegistrationListener? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); render(); startReceiver() }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        render()
+        startReceiver()
+    }
     private fun render() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 32, 48, 32); setBackgroundColor(Color.rgb(3,20,39)); isFocusableInTouchMode = true; requestFocus() }
         val title = TextView(this).apply { text = "Smart TV Connect\nAndroid TV Receiver"; textSize = 30f; setTextColor(Color.WHITE) }
         val pairing = TextView(this).apply { text = "PAIRING CODE\n$code"; textSize = 28f; setTextColor(Color.rgb(176,200,241)); setPadding(0,32,0,20) }
         status = TextView(this).apply { text = "Starting receiver..."; textSize = 18f; setTextColor(Color.WHITE) }
         image = ImageView(this).apply { adjustViewBounds = true; scaleType = ImageView.ScaleType.FIT_CENTER; visibility = View.GONE }
-        web = WebView(this).apply { settings.javaScriptEnabled = true; visibility = View.GONE }
+        web = WebView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.loadsImagesAutomatically = true
+            visibility = View.GONE
+        }
         val end = Button(this).apply { text = "End session"; isFocusable = true; setOnClickListener { server?.broadcast("{\"type\":\"SessionEnded\"}"); server?.stop(); resetStandby() } }
         root.addView(title); root.addView(pairing); root.addView(status); root.addView(image, LinearLayout.LayoutParams(-1, 0, 1f)); root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f)); root.addView(end); setContentView(root)
     }

@@ -29,15 +29,29 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: false
-      - name: Accept Android SDK licenses
+      - name: Prepare Android SDK
         shell: bash
-        run: yes | sdkmanager --licenses >/dev/null
-      - name: Install Android SDK packages
-        run: sdkmanager --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ]; then
+            echo "ANDROID_HOME/ANDROID_SDK_ROOT is not set" >&2
+            exit 1
+          fi
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager || true)"
+          fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "sdkmanager was not found" >&2
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT"
+          echo "sdkmanager=$SDKMANAGER"
+          "$SDKMANAGER" --version
+          java -version 2>&1
+          yes | "$SDKMANAGER" --licenses 2>&1 | tee ../android-sdk-licenses.log
+          "$SDKMANAGER" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0' 2>&1 | tee ../android-sdk-install.log
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK and capture log
@@ -60,5 +74,7 @@ jobs:
           name: smart-tv-connect-android-logs-${{ github.sha }}
           path: |
             android-build.log
+            android-sdk-licenses.log
+            android-sdk-install.log
             android-tv-receiver/app/build/outputs/logs/**
           if-no-files-found: warn

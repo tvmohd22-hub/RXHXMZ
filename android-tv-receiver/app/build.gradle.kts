@@ -6,8 +6,7 @@ android { namespace = "com.smarttvconnect.receiver"; compileSdk = 35
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    kotlinOptions { jvmTarget = "17" }
 }
-
-kotlinOptions { jvmTarget = "17" }
 
 dependencies { implementation("org.java-websocket:Java-WebSocket:1.5.6") }

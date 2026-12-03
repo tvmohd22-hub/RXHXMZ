@@ -43,6 +43,18 @@ jobs:
       - name: Package Windows distribution
         shell: pwsh
         run: Compress-Archive -Path SmartTvConnect.Sender/bin/Release/publish/* -DestinationPath SmartTvConnect.Sender/bin/Release/SmartTvConnect.Sender-win-x64.zip -Force
+      - name: Windows startup smoke test
+        shell: pwsh
+        run: |
+          $exe = Join-Path $pwd 'SmartTvConnect.Sender/bin/Release/publish/SmartTvConnect.Sender.exe'
+          $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          Start-Sleep -Seconds 8
+          if ($process.HasExited) {
+            "Process exited during startup. ExitCode=$($process.ExitCode)" | Set-Content ../windows-startup-smoke.log
+            exit 1
+          }
+          "Process remained running after startup. PID=$($process.Id)" | Set-Content ../windows-startup-smoke.log
+          Stop-Process -Id $process.Id -Force
       - name: Upload EXE
         if: always()
         uses: actions/upload-artifact@v4
@@ -65,4 +77,5 @@ jobs:
           path: |
             windows-build.log
             windows-publish.log
+            windows-startup-smoke.log
           if-no-files-found: warn

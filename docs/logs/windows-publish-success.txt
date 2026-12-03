@@ -1,0 +1,5 @@
+Windows Sender publish verification
+Command: dotnet publish SmartTvConnect.Sender/SmartTvConnect.Sender.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+Result: succeeded
+Artifact: windows-sender/SmartTvConnect.Sender/bin/Release/publish/SmartTvConnect.Sender.exe
+Note: built on Linux ARM64 for win-x64; not executed in this environment because Windows Desktop is unavailable.

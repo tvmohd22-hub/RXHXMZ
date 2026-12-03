@@ -1,0 +1,16 @@
+name: Build Smart TV Connect (all platforms)
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    uses: ./.github/workflows/build-android.yml
+    secrets: inherit
+  windows:
+    uses: ./.github/workflows/build-windows.yml
+    secrets: inherit

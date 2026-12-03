@@ -1,0 +1,58 @@
+name: Build Windows Sender
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'windows-sender/**'
+      - '.github/workflows/build-windows.yml'
+  pull_request:
+    paths:
+      - 'windows-sender/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-release:
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: windows-sender
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore SmartTvConnect.Sender.sln --runtime win-x64
+      - name: Build
+        shell: pwsh
+        run: |
+          dotnet build SmartTvConnect.Sender.sln --configuration Release --no-restore 2>&1 | Tee-Object -FilePath ../windows-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Publish self-contained EXE
+        shell: pwsh
+        run: |
+          dotnet publish SmartTvConnect.Sender/SmartTvConnect.Sender.csproj --configuration Release --runtime win-x64 --self-contained true --no-restore -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableWindowsTargeting=true --output SmartTvConnect.Sender/bin/Release/publish 2>&1 | Tee-Object -FilePath ../windows-publish.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload EXE
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-tv-connect-windows-exe-${{ github.sha }}
+          path: windows-sender/SmartTvConnect.Sender/bin/Release/publish/SmartTvConnect.Sender.exe
+          if-no-files-found: error
+      - name: Upload Windows build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-tv-connect-windows-logs-${{ github.sha }}
+          path: |
+            windows-build.log
+            windows-publish.log
+          if-no-files-found: warn

@@ -1,0 +1,6 @@
+Android Receiver build verification
+Command: cd android-tv-receiver && gradle --no-daemon assembleDebug
+Result: failed at processDebugResources
+Error: AAPT2 daemon startup failed because the available AAPT2 executable is Linux x86-64 while this sandbox is Linux ARM64 (aarch64).
+No APK is claimed or delivered from this run.
+Required environment: Windows x64, Linux x86-64, or Android CI with matching AAPT2 toolchain.

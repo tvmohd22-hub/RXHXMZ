@@ -1,0 +1,6 @@
+Android connectivity build attempt after WebSocket changes
+Tasks: ./gradlew --no-daemon compileDebugKotlin
+Result: stopped at :app:processDebugResources
+Root cause: AAPT2 executable is Linux x86-64; sandbox is Linux ARM64 (aarch64).
+No Kotlin compiler error was emitted before the resource task failed.
+No APK produced.

@@ -1,0 +1,4 @@
+  Determining projects to restore...
+  Restored /home/ubuntu/smart-tv-connect/windows-sender/SmartTvConnect.Sender/SmartTvConnect.Sender.csproj (in 511 ms).
+  SmartTvConnect.Sender -> /home/ubuntu/smart-tv-connect/windows-sender/SmartTvConnect.Sender/bin/Release/net8.0-windows10.0.17763.0/win-x64/SmartTvConnect.Sender.dll
+  SmartTvConnect.Sender -> /home/ubuntu/smart-tv-connect/windows-sender/SmartTvConnect.Sender/bin/Release/publish/

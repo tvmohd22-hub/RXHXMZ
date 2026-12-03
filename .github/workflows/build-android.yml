@@ -64,13 +64,16 @@ jobs:
           ./gradlew --no-daemon clean assembleDebug --stacktrace 2>&1 | tee ../android-build.log
       - name: Android startup smoke test
         uses: reactivecircus/android-emulator-runner@v2
-        timeout-minutes: 10
+        timeout-minutes: 20
         with:
-          api-level: 30
+          api-level: 29
           target: default
-          arch: x86_64
-          profile: pixel_2
+          arch: x86
+          profile: Nexus 5
           disable-animations: true
+          disable-linux-hw-accel: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off
           script: |
             set -e
             adb install -r "$GITHUB_WORKSPACE/android-tv-receiver/app/build/outputs/apk/debug/app-debug.apk"
